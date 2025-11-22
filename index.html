@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Janitorial Quote Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: #f3f4f6;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 1rem;
+    }
+    .grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px #3b82f6;
+    }
+    .field-group {
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-size: 1rem;
+      margin: 1rem 0 0.25rem;
+      font-weight: 600;
+      color: #111827;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.85rem;
+    }
+    .checkbox-group label {
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+    }
+    button {
+      margin-top: 1rem;
+      width: 100%;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.65rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .results {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+    .results-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) {
+      .results-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .tier-card {
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+    .tier-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .tier-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .tier-note {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-left: 0.35rem;
+    }
+    .summary {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-top: 0.5rem;
+      line-height: 1.3;
+    }
+    .summary strong {
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Janitorial Quote Calculator</h1>
+    <div class="subtitle">
+      Use this during walkthroughs to generate monthly pricing tiers on the spot.
+    </div>
+
+    <div class="grid grid-2">
+      <div class="field-group">
+        <label for="clientName">Client / Building name</label>
+        <input id="clientName" type="text" placeholder="Example: ABC Office Plaza" />
+      </div>
+      <div class="field-group">
+        <label for="sqft">Square footage</label>
+        <input id="sqft" type="number" min="0" step="100" placeholder="e.g. 15000" />
+      </div>
+      <div class="field-group">
+        <label for="facilityType">Facility type</label>
+        <select id="facilityType">
+          <option value="office">Standard office</option>
+          <option value="medical">Medical / clinic</option>
+          <option value="industrial">Industrial / warehouse</option>
+          <option value="other">Other / mixed use</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="condition">Current condition</label>
+        <select id="condition">
+          <option value="very_dirty">Very dirty</option>
+          <option value="dirty">Somewhat dirty</option>
+          <option value="average" selected>Average</option>
+          <option value="clean">Clean</option>
+          <option value="very_clean">Very clean</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="visitsPerWeek">Visits per week</label>
+        <input id="visitsPerWeek" type="number" min="1" max="7" value="3" />
+      </div>
+      <div class="field-group">
+        <label for="costPerHour">
+          Your internal cost per labor hour
+          <span class="pill">wages + taxes + supplies</span>
+        </label>
+        <input id="costPerHour" type="number" min="0" step="1" value="22" />
+      </div>
+    </div>
+
+    <div class="section-title">Add-ons (optional)</div>
+    <div class="checkbox-group">
+      <label>
+        <input type="checkbox" id="addonCarpet" />
+        Carpet cleaning included (adds $0.02 per sqft per month)
+      </label>
+      <label>
+        <input type="checkbox" id="addonWindows" />
+        Interior window cleaning (flat $150 per month)
+      </label>
+      <label>
+        <input type="checkbox" id="addonRestroom" />
+        Restroom deep-clean upgrade (flat $75 per month)
+      </label>
+    </div>
+
+    <div class="section-title">Margin presets</div>
+    <div class="grid grid-2">
+      <div class="field-group">
+        <label for="marginValue">Value tier margin (%)</label>
+        <input id="marginValue" type="number" min="0" step="1" value="20" />
+      </div>
+      <div class="field-group">
+        <label for="marginStandard">Standard tier margin (%)</label>
+        <input id="marginStandard" type="number" min="0" step="1" value="35" />
+      </div>
+      <div class="field-group">
+        <label for="marginPremium">Premium tier margin (%)</label>
+        <input id="marginPremium" type="number" min="0" step="1" value="50" />
+      </div>
+    </div>
+
+    <button id="calculateBtn">Calculate Quote</button>
+
+    <div class="results" id="results" style="display:none;">
+      <div id="summary" class="summary"></div>
+      <div class="results-grid" style="margin-top:0.75rem;">
+        <div class="tier-card">
+          <div class="tier-name">Value Tier</div>
+          <div class="tier-price" id="valuePrice">$0 / month</div>
+          <div class="tier-note">Use as a negotiation floor when you really want the account.</div>
+        </div>
+        <div class="tier-card">
+          <div class="tier-name">Standard Tier</div>
+          <div class="tier-price" id="standardPrice">$0 / month</div>
+          <div class="tier-note">Recommended starting quote for most clients.</div>
+        </div>
+        <div class="tier-card">
+          <div class="tier-name">Premium Tier</div>
+          <div class="tier-price" id="premiumPrice">$0 / month</div>
+          <div class="tier-note">For higher expectations, rush starts, or extra scope.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(value) {
+      return "$" + value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    document.getElementById("calculateBtn").addEventListener("click", function () {
+      const sqft = parseFloat(document.getElementById("sqft").value || "0");
+      const facilityType = document.getElementById("facilityType").value;
+      const condition = document.getElementById("condition").value;
+      const visitsPerWeek = parseFloat(document.getElementById("visitsPerWeek").value || "0");
+      const costPerHour = parseFloat(document.getElementById("costPerHour").value || "0");
+
+      if (!sqft || !visitsPerWeek || !costPerHour) {
+        alert("Please enter square footage, visits per week, and cost per hour.");
+        return;
+      }
+
+      // --- Productivity assumptions (sqft/hour) ---
+      const baseProductivity = 2500; // adjust to your team's reality
+
+      // Condition factor
+      let conditionFactor = 1.0;
+      switch (condition) {
+        case "very_dirty": conditionFactor = 1.4; break;
+        case "dirty": conditionFactor = 1.2; break;
+        case "average": conditionFactor = 1.0; break;
+        case "clean": conditionFactor = 0.85; break;
+        case "very_clean": conditionFactor = 0.75; break;
+      }
+
+      // Facility factor
+      let facilityFactor = 1.0;
+      if (facilityType === "medical") facilityFactor = 1.25;
+      if (facilityType === "industrial") facilityFactor = 1.15;
+
+      // Hours per visit
+      const hoursPerVisit = (sqft / baseProductivity) * conditionFactor * facilityFactor;
+
+      // Monthly hours
+      const monthlyHours = hoursPerVisit * visitsPerWeek * 4.33;
+
+      // Direct cost
+      const directCost = monthlyHours * costPerHour;
+
+      // Add-ons
+      let addonMonthly = 0;
+      if (document.getElementById("addonCarpet").checked) {
+        addonMonthly += sqft * 0.02; // $0.02 per sqft per month
+      }
+      if (document.getElementById("addonWindows").checked) {
+        addonMonthly += 150;
+      }
+      if (document.getElementById("addonRestroom").checked) {
+        addonMonthly += 75;
+      }
+
+      const totalBase = directCost + addonMonthly;
+
+      // Margins
+      const marginValue = parseFloat(document.getElementById("marginValue").value || "0") / 100;
+      const marginStandard = parseFloat(document.getElementById("marginStandard").value || "0") / 100;
+      const marginPremium = parseFloat(document.getElementById("marginPremium").value || "0") / 100;
+
+      const valuePrice = totalBase * (1 + marginValue);
+      const standardPrice = totalBase * (1 + marginStandard);
+      const premiumPrice = totalBase * (1 + marginPremium);
+
+      // Per-visit + per-sqft for talking points
+      const visitsPerMonth = visitsPerWeek * 4.33;
+      const standardPerVisit = standardPrice / visitsPerMonth;
+      const standardPerSqft = standardPrice / sqft;
+
+      document.getElementById("valuePrice").textContent = formatMoney(valuePrice) + " / month";
+      document.getElementById("standardPrice").textContent = formatMoney(standardPrice) + " / month";
+      document.getElementById("premiumPrice").textContent = formatMoney(premiumPrice) + " / month";
+
+      const summaryEl = document.getElementById("summary");
+      summaryEl.innerHTML =
+        "<strong>Est. " + monthlyHours.toFixed(1) + " labor hours/month</strong> · " +
+        "Standard tier ≈ " + formatMoney(standardPerVisit) + " per visit (" +
+        standardPerSqft.toFixed(3) + " $/sqft/month)";
+
+      document.getElementById("results").style.display = "block";
+    });
+  </script>
+</body>
+</html>
